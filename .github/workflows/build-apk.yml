@@ -19,7 +19,7 @@ jobs:
           mkdir -p /tmp/prabu-extract /tmp/prabu-backup
           unzip -o prabu-tahap1.zip -d /tmp/prabu-extract
           echo "Archive contents:"
-          find /tmp/prabu-extract -maxdepth 3 | sort | head -n 200
+          find /tmp/prabu-extract -maxdepth 4 | sort | head -n 300
           PUBSPEC="$(find /tmp/prabu-extract -name pubspec.yaml -print -quit)"
           if [ -z "$PUBSPEC" ]; then
             echo "pubspec.yaml not found in prabu-tahap1.zip"
@@ -57,18 +57,52 @@ jobs:
           if [ -d /tmp/prabu-backup/android/app/src ]; then
             cp -a /tmp/prabu-backup/android/app/src/. android/app/src/
           fi
+          for f in android/app/build.gradle android/app/build.gradle.kts android/build.gradle android/build.gradle.kts android/settings.gradle android/settings.gradle.kts android/gradle.properties; do
+            if [ -f "/tmp/prabu-backup/$f" ]; then
+              cp "/tmp/prabu-backup/$f" "./$f"
+              echo "Restored $f"
+            fi
+          done
+          if [ -f /tmp/prabu-backup/android/app/build.gradle ] && [ ! -f /tmp/prabu-backup/android/app/build.gradle.kts ]; then
+            rm -f android/app/build.gradle.kts
+          fi
+          if [ -f /tmp/prabu-backup/android/app/build.gradle.kts ] && [ ! -f /tmp/prabu-backup/android/app/build.gradle ]; then
+            rm -f android/app/build.gradle
+          fi
+          if [ -f /tmp/prabu-backup/android/build.gradle ] && [ ! -f /tmp/prabu-backup/android/build.gradle.kts ]; then
+            rm -f android/build.gradle.kts
+          fi
+          if [ -f /tmp/prabu-backup/android/build.gradle.kts ] && [ ! -f /tmp/prabu-backup/android/build.gradle ]; then
+            rm -f android/build.gradle
+          fi
+          if [ -f /tmp/prabu-backup/android/settings.gradle ] && [ ! -f /tmp/prabu-backup/android/settings.gradle.kts ]; then
+            rm -f android/settings.gradle.kts
+          fi
+          if [ -f /tmp/prabu-backup/android/settings.gradle.kts ] && [ ! -f /tmp/prabu-backup/android/settings.gradle ]; then
+            rm -f android/settings.gradle
+          fi
+          for f in /tmp/prabu-backup/android/app/*.pro /tmp/prabu-backup/proguard-rules.pro; do
+            if [ -f "$f" ]; then
+              cp "$f" android/app/
+              echo "Restored proguard file: $f"
+            fi
+          done
           ls -la
+          ls -la android/app
           cat pubspec.yaml
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build release APK (arm64, split-per-abi)
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+
+      - name: Show APK size
+        run: ls -lh build/app/outputs/flutter-apk/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: prabu-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
