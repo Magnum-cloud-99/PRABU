@@ -57,7 +57,7 @@ jobs:
           if [ -d /tmp/prabu-backup/android/app/src ]; then
             cp -a /tmp/prabu-backup/android/app/src/. android/app/src/
           fi
-          for f in android/app/build.gradle android/app/build.gradle.kts android/build.gradle android/build.gradle.kts android/settings.gradle android/settings.gradle.kts android/gradle.properties; do
+          for f in android/app/build.gradle android/app/build.gradle.kts; do
             if [ -f "/tmp/prabu-backup/$f" ]; then
               cp "/tmp/prabu-backup/$f" "./$f"
               echo "Restored $f"
@@ -68,18 +68,6 @@ jobs:
           fi
           if [ -f /tmp/prabu-backup/android/app/build.gradle.kts ] && [ ! -f /tmp/prabu-backup/android/app/build.gradle ]; then
             rm -f android/app/build.gradle
-          fi
-          if [ -f /tmp/prabu-backup/android/build.gradle ] && [ ! -f /tmp/prabu-backup/android/build.gradle.kts ]; then
-            rm -f android/build.gradle.kts
-          fi
-          if [ -f /tmp/prabu-backup/android/build.gradle.kts ] && [ ! -f /tmp/prabu-backup/android/build.gradle ]; then
-            rm -f android/build.gradle
-          fi
-          if [ -f /tmp/prabu-backup/android/settings.gradle ] && [ ! -f /tmp/prabu-backup/android/settings.gradle.kts ]; then
-            rm -f android/settings.gradle.kts
-          fi
-          if [ -f /tmp/prabu-backup/android/settings.gradle.kts ] && [ ! -f /tmp/prabu-backup/android/settings.gradle ]; then
-            rm -f android/settings.gradle
           fi
           for f in /tmp/prabu-backup/android/app/*.pro /tmp/prabu-backup/proguard-rules.pro; do
             if [ -f "$f" ]; then
